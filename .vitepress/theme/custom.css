@@ -1,0 +1,163 @@
+/* ===========================================================
+   Mermaid 流程图修复与增强
+   =========================================================== */
+
+/* 关键修复：正文全局 line-height(无单位 ~1.6) 会层叠进 mermaid 节点的
+   foreignObject HTML 文本，使实际文字比 mermaid 测量的盒子更高，导致
+   多行节点底部被裁切。这里强制重置为 normal，并允许溢出可见。 */
+.mermaid foreignObject,
+.mermaid .nodeLabel,
+.mermaid .label,
+.mermaid .edgeLabel,
+.mermaid .cluster-label,
+.mermaid span.nodeLabel,
+.mermaid p {
+  line-height: normal !important;
+}
+
+.mermaid foreignObject {
+  overflow: visible;
+}
+
+/* 响应式：让流程图自适应宽度，宽图允许横向滚动 */
+.mermaid-wrapper {
+  position: relative;
+  margin: 16px 0;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  background: var(--vp-c-bg-soft);
+}
+
+/* 可滚动 + 可缩放的视口 */
+.mermaid-scroll {
+  overflow: auto;
+  padding: 12px;
+  /* 很大的图限制最大可视高度，配合缩放/平移查看全貌 */
+  max-height: 80vh;
+}
+
+.mermaid-scroll .mermaid {
+  display: inline-block;
+  transform-origin: top left;
+  transition: transform 0.12s ease-out;
+}
+
+.mermaid-scroll .mermaid svg {
+  max-width: none; /* 缩放时不受 100% 限制，由 transform 控制 */
+  height: auto;
+}
+
+/* 工具条 */
+.mermaid-toolbar {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  gap: 4px;
+  z-index: 5;
+  opacity: 0.45;
+  transition: opacity 0.15s ease;
+}
+
+.mermaid-wrapper:hover .mermaid-toolbar {
+  opacity: 1;
+}
+
+.mermaid-toolbar button {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  user-select: none;
+  padding: 0;
+}
+
+.mermaid-toolbar button:hover {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+}
+
+.mermaid-zoom-level {
+  min-width: 46px;
+  font-size: 12px;
+  color: var(--vp-c-text-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  background: var(--vp-c-bg);
+}
+
+/* 居中灯箱：背景透明，图按原比例居中、适配视口 */
+.mermaid-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4vh 2vw;
+  background: transparent;
+  cursor: zoom-out;
+}
+
+body.mermaid-lightbox-open {
+  overflow: hidden;
+}
+
+.mermaid-lightbox-stage {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  /* 卡片底，保证图在任意页面内容之上清晰可读 */
+  background: var(--vp-c-bg);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.35);
+  padding: 16px;
+  cursor: default;
+}
+
+.mermaid-lightbox-stage svg {
+  display: block;
+  flex-shrink: 0;
+  max-width: none;
+  max-height: none;
+}
+
+.mermaid-lightbox-close {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 10001;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 50%;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  padding: 0;
+}
+
+.mermaid-lightbox-close:hover {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+}
